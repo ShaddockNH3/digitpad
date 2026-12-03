@@ -1,66 +1,55 @@
-# tegaki
+# digitpad
 
-**tegaki（日语「手書き」/ てがき）＝ 手写。手写数字识别，一个 HTML 页面，模型在你浏览器里跑。**
+基于 Vue 3、TypeScript 与 TensorFlow.js 的纯浏览器手写数字（0–9）实时识别画板，面向本地 ML 演示与预处理可视化。
 
-在画板上写一个 0–9 的数字，松手就出结果——不是只给一个数字，而是把十档概率一起摊开给你看。
-
-> 「手書き」＝ 手（て）＋ 書き（かき，書く 的名词形），字面就是「用手写出来的字」。
-> 日语里填表时常写「手書きで記入」，是「手写」这件事最日常的说法，跟「印刷」相对。
-> 取这个名字就是图它短、直白，而且和工具的用途完全对得上。
-
-<https://tegaki.attilio.cc>
-
----
-
-## 它和常见的 MNIST 网页 demo 有什么不一样
-
-大部分 demo 是「把整块画布缩到 28×28 直接喂模型」，数字写小一点、写偏一点就废了。这里换了个预处理：
-
-1. **裁到墨迹包围盒**——只取真正写过的区域；
-2. **等比缩进 20×20**——和 MNIST 训练集里数字占的位置对上；
-3. **按质心居中到 28×28**——不是按外框居中，是按笔画的重量分布居中。
-
-实测同一笔「写在右下角的小号 7」：整块缩放的做法猜成 **6（0.80）**，裁切 + 质心居中猜成 **7（1.00）**。
-
-其它：
-
-- **边写边猜**：画的过程中每 120ms 出一次结果，抬笔再定稿；
-- **十档概率条**：能看到模型在犹豫什么，而不是只丢一个数字；
-- **按笔画撤销**，不是只能一键全清；
-- **画板按 devicePixelRatio 放大**，笔迹不糊；
-- **tfjs 钉死 4.22.0**，不用 `@latest`（哪天 CDN 一升级就可能崩）；
-- 推理全在本地，画的东西不出浏览器。
-
-## 跑起来
-
-纯静态，不需要构建。但因为要 `fetch` 模型文件，得用 HTTP 起，不能直接双击打开：
+## 快速开始
 
 ```bash
-cd tegaki
-python3 -m http.server 8000
-# 打开 http://127.0.0.1:8000
+pnpm install
+pnpm dev
 ```
 
-## 结构
+生产构建与静态预览：
 
-```
-index.html        页面与样式（无框架、无构建）
-app.js            画板、预处理、推理、渲染
-model/model.json  TF.js GraphModel（CNN，MNIST）
-favicon.svg
+```bash
+pnpm build
+pnpm preview
 ```
 
-## 模型
+## 目录与用法
 
-- 输入 `[1, 28, 28, 1]`，输出 `[1, 10]`（0–9 的概率；若不是概率会自动做一次 softmax）
-- 卷积网络，在 Colab 上从零训练，再经 SavedModel 转成 TF.js GraphModel
-- 权重一共 148 KB，首次加载后浏览器会缓存
+| 模块 / 路径 | 说明 |
+| :--- | :--- |
+| `src/core/stroke.ts` | Pointer Events 笔画采样、二次贝塞尔平滑与实时包围盒计算 |
+| `src/core/preprocess.ts` | 包围盒裁剪 → `20×20` 等比缩放 → 灰度质心居中至 `28×28` |
+| `src/ml/recognizer.ts` | `@tensorflow/tfjs@4.22.0` GraphModel 加载、预热、张量回收与节流调度 |
+| `src/components/` | 画板、主预测卡、`28×28` 模型视角预览、十档概率条与浅/深色顶栏 |
+| `public/model/` | 本地 MNIST CNN 权重（`model.json` 6.8 KB + 分片 136 KB） |
 
-## 部署
+## 配置与机制
 
-GitHub Pages，直接吃仓库根目录。自定义域名的话，在仓库 Settings → Pages 填上，
-再让域名的 CNAME 指向 `<用户名>.github.io`。
+| 项目 | 默认值 / 约定 | 说明 |
+| :--- | :--- | :--- |
+| 主题模式 | `light`（支持深色切换） | 状态保存于 `localStorage` 键 `digitpad-theme` |
+| TF.js 运行时 | `4.22.0`（jsDelivr CDN） | 固定版本加载，仅在浏览器本地执行推理 |
+| 模型输入 / 输出 | `[1, 28, 28, 1]` / `[1, 10]` | 若输出和偏离 `1` 超 `0.05`，自动补做 `softmax` |
+| GitHub Pages | `.github/workflows/deploy.yml` | 推送 `main` 自动构建 `dist/` 发布 |
 
-## 许可
+## 测试命令
 
-MIT
+```bash
+pnpm typecheck && pnpm test && pnpm build
+```
+
+## 已知问题
+
+- 首次加载需从 jsDelivr 拉取 `@tensorflow/tfjs@4.22.0`，离线或弱网环境下需待网络恢复后点状态胶囊重试。
+- 当前默认模型仅针对单一位数（0–9）训练，多位数连写会整体居中识别。
+
+## 致谢
+
+本项目由 **gemini4hydrogenhigh** 重构（原名 `tegaki`）。
+
+## License
+
+[MIT](./LICENSE)

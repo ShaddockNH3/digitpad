@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --hue: 360;
+  --primary: oklch(0.7 0.14 var(--hue));
+  --primary-hover: oklch(0.63 0.15 var(--hue));
+  --primary-active: oklch(0.56 0.16 var(--hue));
+  --page-bg: oklch(0.95 0.01 var(--hue));
+  --card-bg: #ffffff;
+  --header-bg: rgb(255 255 255 / 0.86);
+  --deep-text: oklch(0.25 0.02 var(--hue));
+  --muted-text: oklch(0.5 0.015 var(--hue));
+  --dim-text: oklch(0.76 0.01 var(--hue));
+  --btn-regular-bg: oklch(0.95 0.025 var(--hue));
+  --btn-regular-hover: oklch(0.91 0.04 var(--hue));
+  --btn-content: oklch(0.55 0.12 var(--hue));
+  --line-divider: rgba(0, 0, 0, 0.08);
+  --track-bg: oklch(0.93 0.012 var(--hue));
+  --bar-muted: oklch(0.84 0.03 var(--hue));
+  --canvas-bg: #fcfcfc;
+  --canvas-dot: rgba(0, 0, 0, 0.09);
+  --ink-color: #261f20;
+  --status-ok-bg: #eaf7ef;
+  --status-ok-fg: #15663a;
+  --status-ok-dot: #22a06b;
+  --status-load-bg: oklch(0.94 0.02 var(--hue));
+  --status-load-fg: var(--btn-content);
+  --status-err-bg: #fdecec;
+  --status-err-fg: #a83232;
+  --radius-large: 1rem;
+  --radius-control: 0.625rem;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --primary: oklch(0.73 0.14 var(--hue));
+  --primary-hover: oklch(0.78 0.14 var(--hue));
+  --primary-active: oklch(0.65 0.15 var(--hue));
+  --page-bg: oklch(0.15 0.012 var(--hue));
+  --card-bg: oklch(0.2 0.014 var(--hue));
+  --header-bg: rgb(34 28 29 / 0.86);
+  --deep-text: oklch(0.92 0.01 var(--hue));
+  --muted-text: oklch(0.68 0.015 var(--hue));
+  --dim-text: oklch(0.42 0.015 var(--hue));
+  --btn-regular-bg: oklch(0.27 0.035 var(--hue));
+  --btn-regular-hover: oklch(0.32 0.045 var(--hue));
+  --btn-content: oklch(0.84 0.11 var(--hue));
+  --line-divider: rgba(255, 255, 255, 0.09);
+  --track-bg: oklch(0.26 0.015 var(--hue));
+  --bar-muted: oklch(0.36 0.02 var(--hue));
+  --canvas-bg: oklch(0.17 0.012 var(--hue));
+  --canvas-dot: rgba(255, 255, 255, 0.1);
+  --ink-color: #f5eff0;
+  --status-ok-bg: oklch(0.25 0.05 155);
+  --status-ok-fg: oklch(0.82 0.11 155);
+  --status-ok-dot: oklch(0.72 0.16 155);
+  --status-load-bg: oklch(0.26 0.03 var(--hue));
+  --status-load-fg: var(--btn-content);
+  --status-err-bg: oklch(0.26 0.06 20);
+  --status-err-fg: oklch(0.84 0.12 20);
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--deep-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ff-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-large);
+  transition: background-color 0.2s ease;
+}
+
+.ff-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line-divider);
+  backdrop-filter: blur(12px);
+}
+
+.ff-canvas-surface {
+  background-color: var(--canvas-bg);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--canvas-dot) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  border: 1px solid var(--line-divider);
+  border-radius: 0.75rem;
+}
+
+.ff-btn-soft {
+  background: var(--btn-regular-bg);
+  color: var(--btn-content);
+  border-radius: var(--radius-control);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+.ff-btn-soft:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.ff-btn-soft:hover:not(:disabled) {
+  background: var(--btn-regular-hover);
+}
+.ff-btn-soft:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ff-btn-ghost {
+  background: transparent;
+  color: var(--deep-text);
+  border: 1px solid var(--line-divider);
+  border-radius: var(--radius-control);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+.ff-btn-ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ff-btn-ghost:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--btn-content);
+}
+.ff-btn-ghost:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
